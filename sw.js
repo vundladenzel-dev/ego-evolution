@@ -1,6 +1,6 @@
 // Offline cache for the standalone PWA build (never registered inside claude.ai).
 // The build stamps the cache version and the precache list (see vite.config.ts).
-const CACHE = 'ego-evolution-3bfe31781e51'
+const CACHE = 'ego-evolution-7b5de68eff4e'
 const PRECACHE = ["./","./apple-touch-icon.png","./assets/Athlete3D-BXzY-iKM.js","./assets/FaceScan-hNrHwl5N.js","./assets/Football-CpN2WuoC.js","./assets/chakra-petch-latin-500-normal-BR1ody1F.woff2","./assets/chakra-petch-latin-600-normal-DVQm9bgb.woff2","./assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2","./assets/content-oFmMX5bC.js","./assets/example-CJR_Gcl_.js","./assets/exo-2-latin-wght-italic-9qdPE589.woff2","./assets/exo-2-latin-wght-normal-CQ1lLIdm.woff2","./assets/index-BwiifOx5.css","./assets/index-CsTm-TZx.js","./assets/react-_qorSlst.js","./assets/saira-latin-standard-italic-wJlFlYW8.woff2","./assets/saira-latin-standard-normal-X2eA-qfZ.woff2","./assets/three.module-CRZOFrDT.js","./icon-192.png","./icon-512.png","./icon.svg","./index.html","./manifest.webmanifest","./tutorial.mp4"]
 const LIST = Array.isArray(PRECACHE) ? PRECACHE : ['./', './index.html']
 
