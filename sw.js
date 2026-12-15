@@ -1,0 +1,30 @@
+// Offline cache for the standalone PWA build (never registered inside claude.ai).
+// The build stamps the cache version and the precache list (see vite.config.ts).
+const CACHE = 'ego-evolution-f78221bf96ec'
+const PRECACHE = ["./","./apple-touch-icon.png","./assets/Athlete3D-Cuu59ghF.js","./assets/FaceScan-D2rTXfzD.js","./assets/Football-BUrc4yRz.js","./assets/chakra-petch-latin-500-normal-BR1ody1F.woff2","./assets/chakra-petch-latin-600-normal-DVQm9bgb.woff2","./assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2","./assets/content-oFmMX5bC.js","./assets/example-BRNOv33Y.js","./assets/exo-2-latin-wght-italic-9qdPE589.woff2","./assets/exo-2-latin-wght-normal-CQ1lLIdm.woff2","./assets/index-BwiifOx5.css","./assets/index-DJIz-qtX.js","./assets/react-_qorSlst.js","./assets/saira-latin-standard-italic-wJlFlYW8.woff2","./assets/saira-latin-standard-normal-X2eA-qfZ.woff2","./assets/three.module-CRZOFrDT.js","./icon-192.png","./icon-512.png","./icon.svg","./index.html","./manifest.webmanifest"]
+const LIST = Array.isArray(PRECACHE) ? PRECACHE : ['./', './index.html']
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(LIST)).then(() => self.skipWaiting()))
+})
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('ego-evolution-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()))
+})
+self.addEventListener('fetch', (e) => {
+  const req = e.request
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return
+  if (req.mode === 'navigate') {
+    // network first, so a new build is picked up; the cached shell when offline
+    e.respondWith(fetch(req).then((r) => {
+      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)) }
+      return r
+    }).catch(() => caches.match('./index.html', { ignoreVary: true })))
+    return
+  }
+  // ignoreVary: servers often send `Vary: Origin`, and module scripts carry an Origin
+  // header the precache requests did not; the files are content-hashed, so it is safe
+  e.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((r) => {
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(req, copy)) }
+    return r
+  })))
+})
