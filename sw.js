@@ -1,6 +1,6 @@
 // Offline cache for the standalone PWA build (never registered inside claude.ai).
 // The build stamps the cache version and the precache list (see vite.config.ts).
-const CACHE = 'ego-evolution-7b5de68eff4e'
+const CACHE = 'ego-evolution-f5190a39d655'
 const PRECACHE = ["./","./apple-touch-icon.png","./assets/Athlete3D-BXzY-iKM.js","./assets/FaceScan-hNrHwl5N.js","./assets/Football-CpN2WuoC.js","./assets/chakra-petch-latin-500-normal-BR1ody1F.woff2","./assets/chakra-petch-latin-600-normal-DVQm9bgb.woff2","./assets/chakra-petch-latin-700-normal-CnDBPjkL.woff2","./assets/content-oFmMX5bC.js","./assets/example-CJR_Gcl_.js","./assets/exo-2-latin-wght-italic-9qdPE589.woff2","./assets/exo-2-latin-wght-normal-CQ1lLIdm.woff2","./assets/index-BwiifOx5.css","./assets/index-CsTm-TZx.js","./assets/react-_qorSlst.js","./assets/saira-latin-standard-italic-wJlFlYW8.woff2","./assets/saira-latin-standard-normal-X2eA-qfZ.woff2","./assets/three.module-CRZOFrDT.js","./icon-192.png","./icon-512.png","./icon.svg","./index.html","./manifest.webmanifest","./tutorial.mp4"]
 const LIST = Array.isArray(PRECACHE) ? PRECACHE : ['./', './index.html']
 
@@ -19,6 +19,19 @@ self.addEventListener('fetch', (e) => {
       if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)) }
       return r
     }).catch(() => caches.match('./index.html', { ignoreVary: true })))
+    return
+  }
+  // Safari plays video only through byte-range (206) responses, so serve ranges from the cache
+  const range = req.headers.get('range')
+  if (range) {
+    e.respondWith(caches.match(req.url, { ignoreVary: true, ignoreSearch: true }).then(async (hit) => {
+      if (!hit) return fetch(req)
+      const buf = await hit.arrayBuffer()
+      const m = /bytes=(\d*)-(\d*)/.exec(range) || []
+      const start = m[1] ? +m[1] : 0
+      const end = m[2] ? Math.min(+m[2], buf.byteLength - 1) : buf.byteLength - 1
+      return new Response(buf.slice(start, end + 1), { status: 206, headers: { 'Content-Type': hit.headers.get('Content-Type') || 'video/mp4', 'Content-Range': `bytes ${start}-${end}/${buf.byteLength}`, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } })
+    }))
     return
   }
   // ignoreVary: servers often send `Vary: Origin`, and module scripts carry an Origin
